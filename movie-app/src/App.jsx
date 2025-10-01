@@ -19,12 +19,14 @@ const App = () => {
   const [movieList, setMovieList] = useState([]) // State to hold the list of movies
   const [isLoading, setIsLoading] = useState(false); // State to indicate if a search is in progress
 
-  const fetchMovies = async () => {
+  const fetchMovies = async (query = '') => {
     setIsLoading(true);
     setErrorMessage(''); // Clear previous error messages
 
     try {
-      const endpoint = `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`
+      const endpoint = query
+        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+        : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`
       const response = await fetch(endpoint, API_OPTIONS);
 
       if (!response.ok) throw new Error('Network response was not ok')
@@ -46,8 +48,8 @@ const App = () => {
   }
 
   useEffect(() => {
-    fetchMovies();
-  }, [])
+    fetchMovies(searchTerm); // Fetch movies when the component mounts or searchTerm changes
+  }, [searchTerm])
 
   return (
     <main>
